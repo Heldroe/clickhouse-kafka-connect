@@ -89,7 +89,8 @@ public class ProxySinkTask {
                 .map(v -> Record.convert(v,
                         clickHouseSinkConfig.isEnableDbTopicSplit(),
                         clickHouseSinkConfig.getDbTopicSplitChar(),
-                        clickHouseSinkConfig.getDatabase() ))
+                        clickHouseSinkConfig.getDatabase(),
+                        clickHouseSinkConfig.isDlqProcessing()))
                 .collect(Collectors.groupingBy(Record::getTopicAndPartition));
         statistics.recordProcessingTime(processingTime);
         // TODO - Multi process???

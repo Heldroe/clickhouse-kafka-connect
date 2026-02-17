@@ -68,9 +68,9 @@ public class Record {
         throw new DataException(String.format("No converter was found due to unexpected object type %s", data.getClass().getName()));
     }
 
-    public static Record convert(SinkRecord sinkRecord, boolean splitDBTopic, String dbTopicSeparatorChar,String database) {
+    public static Record convert(SinkRecord sinkRecord, boolean splitDBTopic, String dbTopicSeparatorChar, String database, boolean dlqProcessingMode) {
         RecordConvertor recordConvertor = getConvertor(sinkRecord.valueSchema(), sinkRecord.value());
-        return recordConvertor.convert(sinkRecord, splitDBTopic, dbTopicSeparatorChar, database);
+        return recordConvertor.convert(sinkRecord, splitDBTopic, dbTopicSeparatorChar, database, dlqProcessingMode);
     }
 
     public static Record newRecord(SchemaType schemaType, String topic, int partition, long offset, List<Field> fields, Map<String, Data> jsonMap, String database, SinkRecord sinkRecord) {

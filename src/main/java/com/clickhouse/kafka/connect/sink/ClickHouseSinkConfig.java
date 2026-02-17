@@ -50,6 +50,7 @@ public class ClickHouseSinkConfig {
     public static final String TOLERATE_STATE_MISMATCH = "tolerateStateMismatch";
     public static final String BYPASS_SCHEMA_VALIDATION = "bypassSchemaValidation";
     public static final String BYPASS_FIELD_CLEANUP = "bypassFieldCleanup";
+    public static final String DLQ_PROCESSING = "dlqProcessing";
 
     public static final int MILLI_IN_A_SEC = 1000;
     private static final String databaseDefault = "default";
@@ -92,6 +93,7 @@ public class ClickHouseSinkConfig {
     private final boolean tolerateStateMismatch;
     private final boolean bypassSchemaValidation;
     private final boolean bypassFieldCleanup;
+    private final boolean dlqProcessing;
 
     public enum InsertFormats {
         NONE,
@@ -266,6 +268,7 @@ public class ClickHouseSinkConfig {
         this.tolerateStateMismatch = Boolean.parseBoolean(props.getOrDefault(TOLERATE_STATE_MISMATCH, "false"));
         this.bypassSchemaValidation = Boolean.parseBoolean(props.getOrDefault(BYPASS_SCHEMA_VALIDATION, "false"));
         this.bypassFieldCleanup = Boolean.parseBoolean(props.getOrDefault(BYPASS_FIELD_CLEANUP, "false"));
+        this.dlqProcessing = Boolean.parseBoolean(props.getOrDefault(DLQ_PROCESSING, "false"));
 
         LOGGER.debug("ClickHouseSinkConfig: hostname: {}, port: {}, database: {}, username: {}, sslEnabled: {}, timeout: {}, retry: {}, exactlyOnce: {}",
                 hostname, port, database, username, sslEnabled, timeout, retry, exactlyOnce);
@@ -591,6 +594,18 @@ public class ClickHouseSinkConfig {
                 ++orderInGroup,
                 ConfigDef.Width.SHORT,
                 "Bypass field cleanup."
+        );
+        configDef.define(DLQ_PROCESSING,
+                ConfigDef.Type.BOOLEAN,
+                false,
+                ConfigDef.Importance.LOW,
+                "Enable DLQ processing mode. When true, the connector reads the original topic name from the " +
+                "'__connect.errors.topic' header (set by Kafka Connect when errors.deadletterqueue.context.headers.enable=true) " +
+                "and uses it with topic2TableMap for table routing. default: false",
+                group,
+                ++orderInGroup,
+                ConfigDef.Width.SHORT,
+                "DLQ processing mode."
         );
         return configDef;
     }
